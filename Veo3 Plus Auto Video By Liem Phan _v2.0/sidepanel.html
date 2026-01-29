@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Auto Veo3 Plus by Liêm Phan</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    
+    :root {
+      /* Bảng màu mới - Rực rỡ và Hiện đại */
+      --bg-gradient-start: #0D1117; /* GitHub Dark BG */
+      --bg-gradient-end: #1D1B26; /* Darker Purple Hue */
+      --surface: rgba(31, 41, 59, 0.5);
+      --surface-hover: rgba(41, 51, 69, 0.7);
+      --text-primary: #E5E7EB;
+      --text-secondary: #9CA3AF;
+      --accent-primary: #34D399; /* Vibrant Green/Emerald */
+      --accent-secondary: #A78BFA; /* Soft Violet */
+      --accent-gold: #FBBF24; /* Amber for warnings */
+      --success: #34D399;
+      --warning: #FBBF24;
+      --error: #F87171; /* Softer Red */
+      --border: rgba(148, 163, 184, 0.15);
+      --glow-primary: rgba(52, 211, 153, 0.3);
+      --glow-secondary: rgba(167, 139, 250, 0.3);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 500px;
+      min-height: 100vh;
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+      
+      /* Hiệu ứng nền Gradient chuyển động mới */
+      background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end), var(--accent-secondary));
+      background-size: 300% 300%;
+      animation: gradientShift 20s ease infinite;
+    }
+
+    /* Keyframe cho nền chuyển động */
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    /* Keyframe cho hiệu ứng xuất hiện */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Glass morphism effect */
+    .glass {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    /* --- Activation Overlay Styles --- */
+    #activation-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(10, 14, 39, 0.9);
+      backdrop-filter: blur(8px);
+      display: flex;  
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    .activation-box {
+      width: 100%;
+      max-width: 460px;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      /* Hiệu ứng xuất hiện */
+      animation: fadeInUp 0.6s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+
+    .activation-box h2 {
+      font-size: 1.5em;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .activation-instructions {
+      color: var(--text-secondary);
+      line-height: 1.6;
+      font-size: 0.95em;
+    }
+
+    .code-container {
+      text-align: left;
+    }
+
+    .input-with-button {
+      display: flex;
+      gap: 8px;
+    }
+    
+    #requestCode {
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: bold;
+      background-color: rgba(15, 23, 42, 0.8);
+    }
+
+    #copyRequestCodeBtn {
+      padding: 10px 14px;
+    }
+
+    #copyRequestCodeBtn svg {
+        color: var(--accent-primary);
+    }
+    
+    /* --- KHU VỰC THANH TOÁN VÀ ZALO --- */
+    .purchase-info {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        margin-top: 12px;
+    }
+
+    .qr-code {
+        max-width: 220px;
+        width: 100%;
+        height: auto;
+        border-radius: 12px;
+        border: 2px solid var(--border);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        transition: transform 0.3s ease;
+    }
+    .qr-code:hover {
+      transform: scale(1.05);
+    }
+    
+    .payment-note {
+        font-size: 0.9em;
+        color: var(--text-secondary);
+        font-style: italic;
+    }
+
+    .zalo-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        padding: 14px 20px;
+        font-size: 1.1em;
+        font-weight: 700;
+        color: white;
+        text-decoration: none;
+        background: linear-gradient(135deg, #0068FF, #0050C9);
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0, 104, 255, 0.4);
+        transition: all 0.3s ease;
+    }
+
+    .zalo-button:hover {
+        transform: translateY(-4px) scale(1.03);
+        box-shadow: 0 8px 25px rgba(0, 104, 255, 0.5);
+    }
+
+    .zalo-button svg {
+        width: 24px;
+        height: 24px;
+    }
+    
+    #activation-status {
+      min-height: 20px;
+      font-weight: 500;
+      margin-top: 5px;
+    }
+    #activation-status.error {
+        color: var(--error);
+    }
+    #activation-status.success {
+        color: var(--success);
+    }
+
+    /* Main Interface */
+    #main-interface {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* --- Header --- */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding: 20px;
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.05), rgba(167, 139, 250, 0.05));
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      opacity: 0.8;
+    }
+
+    /* Hiệu ứng xuất hiện cho các thành phần con của main-interface */
+    #main-interface > * {
+        opacity: 0;
+        animation: fadeInUp 0.5s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+    /* Staggered (xuất hiện lần lượt) */
+    #main-interface > .header { animation-delay: 0.1s; }
+    #main-interface > details:nth-of-type(1) { animation-delay: 0.2s; }
+    #main-interface > .action-controls { animation-delay: 0.3s; }
+    #main-interface > .status-area { animation-delay: 0.4s; }
+    #main-interface > details:nth-of-type(2) { animation-delay: 0.5s; }
+    #main-interface > details:nth-of-type(3) { animation-delay: 0.6s; }
+
+    .header img {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px var(--glow-primary);
+      transition: transform 0.3s ease;
+    }
+
+    .header img:hover {
+      transform: scale(1.05) rotate(5deg);
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tool-name {
+      font-size: 1.4em;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
+
+    .author-name {
+      font-size: 0.85em;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .donate-link {
+      margin-left: auto;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.15), rgba(167, 139, 250, 0.15));
+      border: 1px solid var(--accent-primary);
+      border-radius: 12px;
+      color: var(--accent-primary);
+      font-weight: 600;
+      font-size: 0.9em;
+      transition: all 0.3s ease;
+    }
+
+    .donate-link:hover {
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.25), rgba(167, 139, 250, 0.25));
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px var(--glow-primary);
+    }
+
+    .donate-icon svg {
+      width: 20px;
+      height: 20px;
+      transition: transform 0.3s ease;
+    }
+
+    .donate-link:hover .donate-icon svg {
+      transform: scale(1.1) rotate(5deg);
+    }
+
+    /* Wrong Page Interface */
+    #wrong-page-interface {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      height: 100vh;
+      gap: 20px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 100;
+      background: rgba(10, 14, 39, 0.95);
+      backdrop-filter: blur(12px);
+    }
+
+    #wrong-page-interface .icon {
+      font-size: 64px;
+      color: var(--warning);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 5px var(--warning)); }
+      50% { transform: scale(1.1); filter: drop-shadow(0 0 15px var(--warning)); }
+    }
+
+    #wrong-page-interface p {
+      font-size: 1.2em;
+      line-height: 1.6;
+      color: var(--text-primary);
+      max-width: 80%;
+    }
+
+    /* Details/Accordion */
+    details {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    details:hover {
+      border-color: var(--accent-primary);
+      box-shadow: 0 4px 16px var(--glow-primary);
+    }
+
+    details[open] {
+      box-shadow: 0 8px 24px var(--glow-primary);
+    }
+
+    summary {
+      padding: 18px 20px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1em;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    summary:hover {
+      background: var(--surface-hover);
+    }
+
+    summary::after {
+      content: '▼';
+      margin-left: auto;
+      font-size: 0.8em;
+      transition: transform 0.3s ease, color 0.3s ease;
+      color: var(--text-secondary);
+    }
+
+    details[open] summary::after {
+      transform: rotate(-180deg);
+      color: var(--accent-primary);
+    }
+
+    .summary-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+
+    .details-content {
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Form Elements */
+    textarea,
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    select {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 0.95em;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    textarea:focus,
+    input:focus,
+    select:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--glow-primary), 0 0 15px var(--glow-primary);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+      font-family: inherit;
+    }
+
+    #prompts {
+      min-height: 120px;
+      margin-bottom: 12px;
+    }
+
+    /* Buttons */
+    button {
+      background: var(--surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 20px;
+      cursor: pointer;
+      font-size: 0.95em;
+      font-weight: 600;
+      font-family: inherit;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      transition: left 0.5s ease;
+    }
+
+    button:hover::before {
+      left: 100%;
+    }
+
+    button:hover {
+      background: var(--surface-hover);
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+      border-color: var(--accent-primary);
+    }
+
+    button:active {
+      transform: translateY(0) scale(1);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    #uploadPromptButton {
+      font-size: 0.85em;
+      padding: 8px 14px;
+      background: rgba(52, 211, 153, 0.1);
+      border-color: rgba(52, 211, 153, 0.3);
+      color: var(--accent-primary);
+    }
+
+    #uploadPromptButton:hover {
+      background: rgba(52, 211, 153, 0.2);
+    }
+
+    /* Action Controls */
+    .action-controls {
+      display: flex;
+      gap: 12px;
+    }
+
+    .action-controls button {
+      flex: 1;
+    }
+
+    #mainActionButton {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      border: none;
+      color: white;
+      font-size: 1em;
+      font-weight: 700;
+      box-shadow: 0 4px 16px var(--glow-primary);
+      flex: 2;
+    }
+
+    #mainActionButton:hover {
+      box-shadow: 0 6px 24px var(--glow-primary);
+      transform: translateY(-4px) scale(1.05);
+    }
+
+    #stopButton {
+      background: linear-gradient(135deg, var(--error), #DC2626);
+      border: none;
+      color: white;
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(248, 113, 113, 0.3);
+    }
+
+    #stopButton:hover:not(:disabled) {
+      box-shadow: 0 6px 24px rgba(248, 113, 113, 0.4);
+      transform: translateY(-4px) scale(1.05);
+    }
+
+    /* Status Area */
+    .status-area {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    progress {
+      width: 100%;
+      height: 10px;
+      border-radius: 8px;
+      overflow: hidden;
+      appearance: none;
+      border: none;
+    }
+
+    progress::-webkit-progress-bar {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 8px;
+    }
+
+    progress::-webkit-progress-value {
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: 8px;
+      transition: width 0.4s ease;
+      box-shadow: 0 0 10px var(--glow-primary);
+    }
+
+    progress::-moz-progress-bar {
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: 8px;
+    }
+
+    #liveStatus {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 0.95em;
+      font-weight: 500;
+      min-height: 1.5em;
+      color: var(--text-secondary);
+      transition: color 0.3s ease;
+    }
+
+    /* Settings Grid */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: 16px 14px;
+      align-items: center;
+    }
+
+    .settings-grid label {
+      margin-bottom: 0;
+      text-align: right;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .input-short {
+      width: 90px !important;
+      text-align: center;
+    }
+
+    .unit,
+    [data-lang-key="to_label"] {
+      font-size: 0.9em;
+      color: var(--text-secondary);
+    }
+
+    input[type="checkbox"] {
+      width: 20px !important;
+      height: 20px;
+      cursor: pointer;
+      accent-color: var(--accent-primary);
+    }
+
+    /* Settings Subheader */
+    .settings-subheader {
+      grid-column: 1 / -1;
+      font-size: 0.85em;
+      font-weight: 700;
+      color: var(--accent-primary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 12px;
+      margin-bottom: 4px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--accent-primary);
+    }
+
+    .settings-subheader:first-child {
+      margin-top: 0;
+    }
+
+    .setting-hint {
+      font-size: 0.85em;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    /* Links */
+    #openDownloadsSettingsLink {
+      font-size: 0.9em;
+      color: var(--accent-primary);
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    #openDownloadsSettingsLink:hover {
+      color: var(--accent-secondary);
+      text-decoration: underline;
+    }
+
+    .api-key-hint {
+      grid-column: 1 / -1;
+      font-size: 0.9em;
+      margin: 0 0 8px 0;
+      padding: 10px;
+      background: rgba(52, 211, 153, 0.05);
+      border-left: 3px solid var(--accent-primary);
+      border-radius: 6px;
+    }
+
+    .api-key-hint a {
+      color: var(--accent-primary);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+
+    .api-key-hint a:hover {
+      color: var(--accent-secondary);
+      text-decoration: underline;
+    }
+
+    /* Log Display */
+    #logDisplay {
+      min-height: 150px;
+      max-height: 250px;
+      resize: vertical;
+      font-size: 12px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      overflow-y: auto;
+      font-family: 'Courier New', Courier, monospace;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    #logDisplay::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    #logDisplay::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 4px;
+    }
+
+    #logDisplay::-webkit-scrollbar-thumb {
+      background: var(--accent-primary);
+      border-radius: 4px;
+      opacity: 0.5;
+    }
+
+    #logDisplay::-webkit-scrollbar-thumb:hover {
+      opacity: 0.8;
+    }
+
+    .log-entry {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 6px;
+      padding: 4px 0;
+    }
+
+    .log-timestamp {
+      color: var(--text-secondary);
+      margin-right: 10px;
+      flex-shrink: 0;
+      font-size: 0.9em;
+    }
+
+    .log-message {
+      flex-grow: 1;
+    }
+
+    .log-system .log-message {
+      color: var(--accent-secondary);
+      font-weight: 700;
+    }
+
+    .log-success .log-message {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .log-warn .log-message {
+      color: var(--warning);
+    }
+
+    .log-error .log-message {
+      color: var(--error);
+      font-weight: 700;
+    }
+
+    .log-info .log-message {
+      color: var(--text-primary);
+    }
+
+    /* AI Prompt Generator */
+    .ai-pay-notice {
+      margin-top: 16px;
+      padding: 16px;
+      background: rgba(251, 191, 36, 0.05);
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      border-radius: 12px;
+    }
+
+    .ai-pay-notice .accent-pay {
+      color: var(--accent-gold);
+      font-weight: 700;
+    }
+
+    .ai-pay-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    #aiPayQR {
+      display: block;
+      max-width: 220px;
+      height: auto;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .ai-fp {
+      width: 100%;
+    }
+
+    #aiHWFP {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.9em;
+      flex: 1;
+    }
+
+    #copyHWFPBtn {
+      background: rgba(52, 211, 153, 0.2);
+      border-color: rgba(52, 211, 153, 0.4);
+      color: var(--accent-primary);
+      padding: 10px 20px;
+    }
+
+    #copyHWFPBtn:hover {
+      background: rgba(52, 211, 153, 0.3);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 520px) {
+      body {
+        width: 100%;
+        padding: 16px;
+      }
+
+      .header {
+        flex-wrap: wrap;
+      }
+
+      .donate-link {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="activation-overlay">
+    <div class="activation-box glass">
+      <h2><span data-lang-key="activation_required">Kích hoạt Tool Veo3</span> 🚀</h2>
+      <p class="activation-instructions" data-lang-key="activation_instructions">
+        Để sử dụng, vui lòng tham gia nhóm Zalo và thanh toán qua mã QR bên dưới. Admin có thể sẽ cần "Mã Yêu Cầu" của bạn để xác nhận.
+      </p>
+      
+      <div class="code-container">
+        <label for="requestCode" data-lang-key="request_code_label">Mã Yêu Cầu (Request Code):</label>
+        <div class="input-with-button">
+          <input type="text" id="requestCode" readonly>
+          <button id="copyRequestCodeBtn" data-lang-title="copy_code_title" title="Sao chép mã">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" style="pointer-events: none;">
+                <path d="M1.5 2A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0v2a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h2a.5.5 0 0 0 0-1h-2z"/>
+                <path d="M10.5 0A1.5 1.5 0 0 0 9 1.5v9A1.5 1.5 0 0 0 10.5 12h4A1.5 1.5 0 0 0 16 10.5v-9A1.5 1.5 0 0 0 14.5 0h-4zM10 1.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-4a.5.5 0 0 1-.5-.5v-9z"/>
+              </svg>
+          </button>
+        </div>
+      </div>
+      
+      <!-- === KHU VỰC ĐÃ SỬA ĐỔI === -->
+      <div class="purchase-info">
+        <!-- THAY HÌNH ẢNH QR CỦA BẠN VÀO ĐÂY -->
+        <img src="images/qr.jpg" alt="Mã QR Chuyển khoản" class="qr-code">
+        <p class="payment-note">Nội dung chuyển khoản: mặc định</p>
+        <!-- THAY LINK ZALO CỦA BẠN VÀO ĐÂY -->
+        <a href="https://zalo.me/0961338806" target="_blank" rel="noopener noreferrer" class="zalo-button">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="white"><path d="M35.93,31.33c-1.46-1.46-3.14-2.85-4.63-4.32a2.31,2.31,0,0,0-3.29.39c-.93.93-1.63,1.62-2.39,2.38a.74.74,0,0,1-1.09.09,24.1,24.1,0,0,1-5.11-4.2A23.7,23.7,0,0,1,15,19.34a.75.75,0,0,1,.1-1.1c.79-.79,1.53-1.52,2.37-2.37a2.3,2.3,0,0,0,.38-3.29c-1.47-1.49-2.86-3.17-4.32-4.63a2.33,2.33,0,0,0-3.3-.38l-2.4,2.4a6.3,6.3,0,0,0-1.8,5.5,33.53,33.53,0,0,0,12,16.5A33.3,33.3,0,0,0,34.8,38.13a6.3,6.3,0,0,0,5.5-1.8l2.4-2.4A2.32,2.32,0,0,0,35.93,31.33Z"/></svg>
+            <span>Báo Admin Kích Hoạt</span>
+        </a>
+      </div>
+      <!-- === KẾT THÚC KHU VỰC SỬA ĐỔI === -->
+      
+      <p id="activation-status"></p>
+    </div>
+  </div>
+
+  <div id="wrong-page-interface">
+    <div class="icon">⚠️</div>
+    <p data-lang-key="wrong_page_message">Tool chỉ chạy trên trang Google Flow.</p>
+    <button id="navigateToFlowButton" data-lang-key="go_to_flow">Chuyển đến Flow</button>
+  </div>
+  
+  <div id="main-interface">
+    <div class="header">
+      <img src="images/logo.png" alt="Logo">
+      <div class="title-group">
+        <h3 class="tool-name">Auto Veo3</h3>
+        <p class="author-name">Zalo:0961338806 Website:Phanthanhliem.com</p>
+      </div>
+      <a href="https://kiemtientiktok.vn/ai-vip"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="donate-link"
+         data-lang-title="donate_title"
+         title="Học hỏi cùng ae">
+        <span class="donate-icon" aria-label="Zalo">
+          <svg viewBox="0 0 24 24" width="1em" height="1em" role="img" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="currentColor"/>
+            <path d="M6 7h12v2h-8.6l8.6 8v2H6v-2h8.6L6 9V7z" fill="#fff"/>
+          </svg>
+        </span>
+        <span class="donate-text" data-lang-key="buy_me_a_coffee">Nhóm Zalo</span>
+      </a>
+    </div>
+
+    <details open>
+      <summary class="summary-flex">
+        <span data-lang-key="prompt_list">📝 Danh sách prompt</span>
+        <button id="uploadPromptButton" data-lang-key="import_from_file">Nhập từ file (.txt)</button>
+      </summary>
+      <div class="details-content">
+        <input type="file" id="fileInput" accept=".txt" style="display: none;">
+        <textarea id="prompts" data-lang-placeholder="prompt_placeholder" placeholder="Mỗi prompt một dòng..."></textarea>
+      </div>
+    </details>
+    
+    <div class="action-controls">
+      <button id="mainActionButton" data-lang-title="start_button_title" title="Bắt đầu">
+        <span data-lang-key="start_button">▶️ Bắt đầu</span>
+      </button>
+      <button id="stopButton" data-lang-title="stop_button_title" title="Dừng" disabled>
+        <span data-lang-key="stop_button">⏹️ Dừng</span>
+      </button>
+    </div>
+
+    <div class="status-area">
+      <progress id="progressBar" value="0" max="100"></progress>
+      <div id="liveStatus" data-lang-key="status_ready">Sẵn sàng</div>
+    </div>
+   <!-- === KẾT THÚC KHU VỰC SỬA ĐỔI 
+    <details open>
+      <summary>🤖 AI Prompt Generator</summary>
+      <div class="details-content">
+        <div class="settings-grid" id="aiPromptGeneratorForm">
+          <div class="api-key-hint">
+            Lấy API Key Free:
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">
+              Gemini API Key
+            </a>
+          </div>
+          
+          <label for="geminiApiKey">Gemini API Key:</label>
+          <input type="password" id="geminiApiKey" placeholder="Nhập Gemini API key">
+          
+          <label for="aiTopic">Chủ đề / Tóm tắt:</label>
+<textarea id="aiTopic" rows="8" placeholder="Ví dụ: Người Bạn Bóng Bay
+Thông điệp: Biết chia sẻ và quan tâm
+Tóm tắt: Bé Khang được tặng chùm bóng, thấy em nhỏ đang khóc vì làm rơi bóng. Khang chia một nửa để cùng chơi, cả hai cùng vui vẻ trở lại.
+Hỏi bé: Khi có thứ mình thích mà bạn chưa có, con sẽ làm gì?"></textarea>
+
+
+          <label for="aiNumPrompts">Số lượng prompt:</label>
+          <div class="control-group">
+            <input type="number" id="aiNumPrompts" value="10" min="1" class="input-short">
+            <span class="setting-hint">Mỗi prompt cho video 8 giây</span>
+          </div>
+
+          <label for="aiVideoStyle">Phong cách video:</label>
+          <select id="aiVideoStyle">
+            <option value="Photorealistic">Photorealistic (Chân thực)</option>
+            <option value="Cinematic">Cinematic (Điện ảnh)</option>
+            <option value="Vlog">Vlog (Nhật ký)</option>
+            <option value="Documentary">Documentary (Tài liệu)</option>
+            <option value="History">History (Lịch sử)</option>
+            <option value="Tutorial">Tutorial (Hướng dẫn)</option>
+            <option value="3D Animation" selected>3D Animation (Hoạt hình 3D)</option>
+            <option value="2D Animation">2D Animation (Hoạt hình 2D)</option>
+            <option value="Anime">Anime (Hoạt hình Nhật Bản)</option>
+            <option value="Music Video">Music Video (Video nhạc)</option>
+            <option value="Commercial">Commercial (Quảng cáo)</option>
+            <option value="Time-lapse">Time-lapse (Tua nhanh)</option>
+            <option value="Slow Motion">Slow Motion (Chuyển động chậm)</option>
+            <option value="Drone Footage">Drone Footage (Quay từ flycam)</option>
+            <option value="Vintage / Retro">Vintage / Retro</option>
+            <option value="Sci-Fi">Sci-Fi (Khoa học viễn tưởng)</option>
+            <option value="Fantasy">Fantasy (Kỳ ảo)</option>
+            <option value="Horror">Horror (Kinh dị)</option>
+            <option value="Action">Action (Hành động)</option>
+            <option value="Minimalist">Minimalist (Tối giản)</option>
+            <option value="Nature">Nature (Thiên nhiên)</option>
+          </select>
+
+          <label for="aiDialogueLanguage">Ngôn ngữ hội thoại:</label>
+          <select id="aiDialogueLanguage">
+            <option value="English" selected>English</option>
+            <option value="Vietnamese">Tiếng Việt</option>
+            <option value="None">Không có</option>
+          </select>
+
+          <label for="aiSubtitles">Phụ đề:</label>
+          <select id="aiSubtitles">
+            <option value="Off" selected>Tắt (Off)</option>
+            <option value="On">Bật (On)</option>
+          </select>
+
+          <div style="grid-column: 1 / -1; margin-top: 10px;">
+            <button id="generateScriptButton" style="width:100%; background: linear-gradient(135deg, var(--accent-secondary), var(--accent-primary)); border: none; color: white; font-weight: 700; box-shadow: 0 4px 16px rgba(167, 139, 250, 0.4);">
+              <span>✨ Generate Script</span>
+            </button>
+          </div>
+        </div>
+        
+        <div id="aiPayNotice" class="ai-pay-notice" style="display:none;">
+          <div><strong>Yêu em.</strong> Nội dung thanh toán vui lòng ghi <b>số điện thoại</b> của bạn.</div>
+          
+          <div class="ai-pay-row">
+            <img id="aiPayQR" src="images/qr.jpg" alt="QR thanh toán">
+            
+            <div class="ai-fp">
+              <div class="control-group" style="margin-top:6px;">
+                <input id="aiHWFP" type="text" readonly>
+                <button id="copyHWFPBtn" type="button">Copy</button>
+              </div>
+              <div class="setting-hint" style="margin-top:6px;">
+                * Hãy gửi fingerprint này cho Zalo 0961338806 sau khi thanh toán.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+	=== -->
+    
+    <details>
+      <summary data-lang-key="settings_title">⚙️ Cài đặt</summary>
+      <div class="details-content">
+        <div class="settings-grid">
+          <div class="settings-subheader" data-lang-key="subheader_general_settings">Cài đặt Chung</div>
+          
+          <label for="repeatCountInput" data-lang-key="repeat_count_label">Thực thi mỗi prompt:</label>
+          <div class="control-group">
+            <input type="number" id="repeatCountInput" value="1" min="1" class="input-short">
+            <span class="unit" data-lang-key="unit_times">lần</span>
+          </div>
+          
+          <label for="startFromInput" data-lang-key="start_from_label">Bắt đầu từ prompt:</label>
+          <div class="control-group">
+            <input type="number" id="startFromInput" value="1" min="1" class="input-short">
+            <span class="unit" data-lang-key="unit_number">số</span>
+          </div>
+          
+          <label data-lang-key="initial_wait_time_label">Thời gian chờ ngẫu nhiên (giây):</label>
+          <div class="control-group">
+            <input type="number" id="minInitialWaitTime" value="30" min="1" class="input-short">
+            <span data-lang-key="to_label">đến</span>
+            <input type="number" id="maxInitialWaitTime" value="35" min="1" class="input-short">
+          </div>
+          
+          <label for="languageSelector" data-lang-key="language_label">Ngôn ngữ (Language):</label>
+          <select id="languageSelector">
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">English</option>
+          </select>
+          
+          <div class="settings-subheader" data-lang-key="subheader_download_settings">Cài đặt Tải Video</div>
+          
+          <label for="autoDownloadCheckbox" data-lang-key="auto_download_label">Chọn thư mục lưu video:</label>
+          <div class="control-group">
+            <input type="checkbox" id="autoDownloadCheckbox">
+            <a href="#" id="openDownloadsSettingsLink" data-lang-key="downloads_settings_link">Cấu hình thư mục</a>
+          </div>
+          
+          <div style="grid-column: 1 / -1;" class="setting-hint" data-lang-key="downloads_settings_hint">
+            Mẹo: Tắt 'Hỏi vị trí lưu...' trong cài đặt trình duyệt để tải không bị gián đoạn.
+          </div>
+        </div>
+      </div>
+    </details>
+    
+    <details open>
+      <summary data-lang-key="log_title">📄 Log chi tiết</summary>
+      <div class="details-content">
+        <div id="logDisplay"></div>
+      </div>
+    </details>
+  </div>
+  
+  <script src="sidepanel.js"></script>
+</body>
+</html>
+
